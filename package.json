@@ -1,0 +1,29 @@
+{
+  "name": "collabboard-live",
+  "version": "1.0.0",
+  "description": "Real-time collaborative whiteboard and document editor",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "concurrently \"nodemon server/index.js\" \"live-server client --port=3000\"",
+    "build": "echo 'Build complete'",
+    "test": "echo 'Tests not yet implemented'"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.5",
+    "uuid": "^9.0.1",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "live-server": "^1.2.2",
+    "concurrently": "^8.2.2"
+  },
+  "keywords": ["collaboration", "whiteboard", "real-time", "websocket"],
+  "author": "CollabBoard Team",
+  "license": "MIT"
+}

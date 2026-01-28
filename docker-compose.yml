@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  collabboard:
+    build: .
+    container_name: collabboard-app
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    restart: unless-stopped
+    networks:
+      - collabboard-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: collabboard-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./client:/usr/share/nginx/html:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - collabboard
+    restart: unless-stopped
+    networks:
+      - collabboard-network
+
+  redis:
+    image: redis:alpine
+    container_name: collabboard-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - collabboard-network
+
+volumes:
+  redis_data:
+
+networks:
+  collabboard-network:
+    driver: bridge

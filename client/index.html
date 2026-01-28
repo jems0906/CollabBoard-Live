@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CollabBoard Live - Real-time Collaborative Editor</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="logo">CollabBoard Live</h1>
+                <div class="mode-switcher">
+                    <button id="text-mode" class="mode-btn active">Document</button>
+                    <button id="whiteboard-mode" class="mode-btn">Whiteboard</button>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div id="connection-status" class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+                
+                <div id="users-panel" class="users-panel">
+                    <div class="users-list"></div>
+                    <button id="invite-btn" class="invite-btn">Invite</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Toolbar -->
+        <div id="toolbar" class="toolbar">
+            <!-- Text Editor Tools -->
+            <div id="text-tools" class="tool-group active">
+                <button class="tool-btn" data-action="bold" title="Bold"><strong>B</strong></button>
+                <button class="tool-btn" data-action="italic" title="Italic"><em>I</em></button>
+                <button class="tool-btn" data-action="underline" title="Underline"><u>U</u></button>
+                <div class="separator"></div>
+                <select id="font-size" class="font-size-select">
+                    <option value="12">12px</option>
+                    <option value="14" selected>14px</option>
+                    <option value="16">16px</option>
+                    <option value="18">18px</option>
+                    <option value="20">20px</option>
+                    <option value="24">24px</option>
+                </select>
+                <input type="color" id="text-color" class="color-picker" value="#000000" title="Text Color">
+            </div>
+
+            <!-- Whiteboard Tools -->
+            <div id="whiteboard-tools" class="tool-group">
+                <button class="tool-btn active" data-tool="pen" title="Pen">✏️</button>
+                <button class="tool-btn" data-tool="eraser" title="Eraser">🧹</button>
+                <button class="tool-btn" data-tool="rectangle" title="Rectangle">⬛</button>
+                <button class="tool-btn" data-tool="circle" title="Circle">⭕</button>
+                <button class="tool-btn" data-tool="arrow" title="Arrow">↗️</button>
+                <button class="tool-btn" data-tool="text" title="Text">T</button>
+                <div class="separator"></div>
+                <input type="color" id="stroke-color" class="color-picker" value="#000000" title="Stroke Color">
+                <input type="range" id="stroke-width" min="1" max="20" value="2" title="Stroke Width">
+                <span class="stroke-width-display">2px</span>
+                <div class="separator"></div>
+                <button id="clear-board" class="tool-btn danger" title="Clear Board">🗑️</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Text Editor -->
+            <div id="text-editor" class="editor-container active">
+                <div class="editor-wrapper">
+                    <div id="editor" class="text-editor" contenteditable="true" placeholder="Start typing or invite others to collaborate..."></div>
+                    <div id="cursors-overlay" class="cursors-overlay"></div>
+                    <div id="selections-overlay" class="selections-overlay"></div>
+                </div>
+            </div>
+
+            <!-- Whiteboard -->
+            <div id="whiteboard-container" class="editor-container">
+                <canvas id="whiteboard" class="whiteboard-canvas"></canvas>
+                <div id="whiteboard-cursors" class="cursors-overlay"></div>
+            </div>
+        </main>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-section">
+                <h3>Presence</h3>
+                <div id="user-avatars" class="user-avatars"></div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>History</h3>
+                <div id="operation-history" class="operation-history"></div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Room Info</h3>
+                <div class="room-info">
+                    <div class="info-item">
+                        <label>Room ID:</label>
+                        <span id="room-id"></span>
+                        <button id="copy-room-id" class="copy-btn">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Join Room Modal -->
+    <div id="join-modal" class="modal active">
+        <div class="modal-content">
+            <h2>Join Collaboration Room</h2>
+            <form id="join-form">
+                <div class="form-group">
+                    <label for="username">Your Name:</label>
+                    <input type="text" id="username" required placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label for="room-input">Room ID (optional):</label>
+                    <input type="text" id="room-input" placeholder="Leave blank for new room">
+                </div>
+                <div class="form-group">
+                    <label for="user-color">Your Color:</label>
+                    <input type="color" id="user-color" value="#3b82f6">
+                </div>
+                <button type="submit" class="join-btn-primary">Join Room</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Invite Modal -->
+    <div id="invite-modal" class="modal">
+        <div class="modal-content">
+            <h2>Invite Others</h2>
+            <div class="invite-content">
+                <p>Share this room ID with others:</p>
+                <div class="invite-link">
+                    <input type="text" id="invite-link-input" readonly>
+                    <button id="copy-invite" class="copy-btn">Copy Link</button>
+                </div>
+                <div class="qr-code">
+                    <canvas id="qr-canvas"></canvas>
+                </div>
+            </div>
+            <button id="close-invite" class="close-btn">Close</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="config.js"></script>
+    <script src="scripts/textEditor.js"></script>
+    <script src="scripts/whiteboard.js"></script>
+    <script src="scripts/collaboration.js"></script>
+    <script src="scripts/main.js"></script>
+</body>
+</html>
